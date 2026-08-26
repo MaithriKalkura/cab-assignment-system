@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚕 Cab Assignment System - Premium Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1e40af;
+            --primary-light: #93c5fd;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --warning: #f59e0b;
+            --warning-light: #fef3c7;
+            --error: #ef4444;
+            --error-light: #fee2e2;
+            --bg: #f8fafc;
+            --bg-dark: #f1f5f9;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --text-lighter: #94a3b8;
+        }
+        
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 50%, #f8fafc 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--surface) 0%, #f9fafb 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 28px;
+            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: var(--text-light);
+            margin: 4px 0 0 0;
+            font-size: 13px;
+        }
+        
+        .health-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: #d1fae5;
+            color: #065f46;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 12px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        
+        .card.primary-card {
+            border: 2px solid var(--primary);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, var(--surface) 100%);
+        }
+        
+        .card:hover {
+            box-shadow: 0 20px 25px rgba(0,0,0,0.1);
+            transform: translateY(-4px);
+        }
+        
+        h2 {
+            margin: 0 0 20px 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .form-group label {
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        input, select {
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        button {
+            border: 0;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button.primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        button.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(59, 130, 246, 0.4);
+        }
+        
+        button.secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            margin-top: 12px;
+        }
+        
+        button.secondary:hover {
+            background: var(--bg);
+        }
+        
+        button.danger {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 8px 14px;
+            font-size: 12px;
+        }
+        
+        button.danger:hover {
+            background: #fecaca;
+        }
+        
+        button.success {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 8px 14px;
+            font-size: 12px;
+        }
+        
+        button.success:hover {
+            background: #a7f3d0;
+        }
+        
+        .message {
+            margin-top: 16px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            border-left: 4px solid;
+            animation: slideIn 0.4s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .message.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #065f46;
+            border-left-color: var(--success);
+        }
+        
+        .message.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #7f1d1d;
+            border-left-color: var(--error);
+        }
+        
+        .message.info {
+            background: rgba(59, 130, 246, 0.1);
+            color: #0c4a6e;
+            border-left-color: var(--primary);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+        
+        thead {
+            background: var(--bg);
+            border-bottom: 2px solid var(--border);
+        }
+        
+        th {
+            text-align: left;
+            padding: 14px 12px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        tbody tr:hover {
+            background: var(--bg);
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .status-badge.available {
+            background: var(--success-light);
+            color: #065f46;
+        }
+        
+        .status-badge.unavailable {
+            background: var(--error-light);
+            color: #991b1b;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+        
+        .empty-state p {
+            margin: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 16px;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div>
+                <h1>🚕 Cab Assignment System</h1>
+                <p class="subtitle">Smart, concurrency-safe ride dispatch platform</p>
+            </div>
+            <div class="health-badge">
+                <span class="status-dot"></span>
+                Demo Mode
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Statistics -->
+        <div class="stats">
+            <div class="stat-card" onclick="showInfo('Total Drivers')">
+                <div class="stat-number" id="totalDrivers">0</div>
+                <div class="stat-label">Total Drivers</div>
+            </div>
+            <div class="stat-card" onclick="showInfo('Available Drivers')">
+                <div class="stat-number" style="color: #10b981;" id="availableDrivers">0</div>
+                <div class="stat-label">Available</div>
+            </div>
+            <div class="stat-card" onclick="showInfo('Busy Drivers')">
+                <div class="stat-number" style="color: #ef4444;" id="busyDrivers">0</div>
+                <div class="stat-label">On Ride</div>
+            </div>
+            <div class="stat-card" onclick="showInfo('Total Rides')">
+                <div class="stat-number" style="color: var(--primary);" id="totalRides">0</div>
+                <div class="stat-label">Total Rides</div>
+            </div>
+            <div class="stat-card" onclick="showInfo('Average Distance')">
+                <div class="stat-number" style="color: #f59e0b;" id="avgDistance">0</div>
+                <div class="stat-label">Avg Distance (km)</div>
+            </div>
+        </div>
+
+        <!-- Forms -->
+        <div class="grid">
+            <section class="card primary-card">
+                <h2>📍 Request a Ride</h2>
+                <form onsubmit="requestRide(event)">
+                    <div class="form-group">
+                        <label>Passenger Name</label>
+                        <input type="text" id="passengerName" placeholder="Enter your name" required>
+                    </div>
+                    <button class="primary" type="submit">🎯 Request Ride</button>
+                </form>
+                <button class="secondary" onclick="concurrentTest()">🔄 Test Concurrent (2 reqs)</button>
+            </section>
+
+            <section class="card primary-card">
+                <h2>🚗 Register New Driver</h2>
+                <form onsubmit="registerDriver(event)">
+                    <div class="form-group">
+                        <label>Driver Name</label>
+                        <input type="text" id="driverName" placeholder="e.g., John Smith" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Initial Distance (km)</label>
+                        <input type="number" id="driverDistance" placeholder="0" min="0" max="9999" required>
+                    </div>
+                    <button class="primary" type="submit">✅ Register Driver</button>
+                </form>
+            </section>
+        </div>
+
+        <!-- Messages -->
+        <div id="messageBox" style="display: none;"></div>
+
+        <!-- Drivers Table -->
+        <section class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>🚖 Available Drivers</h2>
+                <button class="secondary" onclick="location.reload()" style="padding: 8px 12px; font-size: 12px;">🔄 Refresh</button>
+            </div>
+
+            <div id="driversContainer">
+                <div class="empty-state">
+                    <p style="font-size: 16px; margin-bottom: 8px;">No drivers registered yet</p>
+                    <p style="font-size: 13px; color: var(--text-lighter);">Register your first driver to get started</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rides History Table -->
+        <section class="card">
+            <h2>🎫 Ride History</h2>
+            <div id="ridesContainer">
+                <div class="empty-state">
+                    <p style="font-size: 16px; margin-bottom: 8px;">No rides completed yet</p>
+                    <p style="font-size: 13px; color: var(--text-lighter);">Request a ride to see history here</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <div style="text-align: center; margin-top: 40px; padding-bottom: 20px; color: var(--text-lighter); font-size: 12px;">
+            <p>💡 This is a demo version running entirely in your browser</p>
+            <p>✨ All data is stored in browser memory (refreshing the page clears data)</p>
+        </div>
+    </div>
+
+    <script>
+        // In-memory data storage
+        let drivers = [
+            { id: 1, name: 'Driver X', distance: 2, available: true },
+            { id: 2, name: 'Driver Y', distance: 5, available: true },
+            { id: 3, name: 'Driver Z', distance: 8, available: true }
+        ];
+        let rides = [];
+        let nextDriverId = 4;
+        let nextRideId = 1;
+
+        function updateUI() {
+            updateStats();
+            updateDriversTable();
+            updateRidesTable();
+        }
+
+        function updateStats() {
+            const available = drivers.filter(d => d.available).length;
+            const busy = drivers.length - available;
+            const avgDist = drivers.length > 0 
+                ? (drivers.reduce((sum, d) => sum + d.distance, 0) / drivers.length).toFixed(1)
+                : 0;
+
+            document.getElementById('totalDrivers').textContent = drivers.length;
+            document.getElementById('availableDrivers').textContent = available;
+            document.getElementById('busyDrivers').textContent = busy;
+            document.getElementById('totalRides').textContent = rides.length;
+            document.getElementById('avgDistance').textContent = avgDist;
+        }
+
+        function updateDriversTable() {
+            const container = document.getElementById('driversContainer');
+            
+            if (drivers.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p style="font-size: 16px; margin-bottom: 8px;">No drivers registered yet</p>
+                        <p style="font-size: 13px; color: var(--text-lighter);">Register your first driver to get started</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sortedDrivers = [...drivers].sort((a, b) => a.distance - b.distance);
+            let html = '<table><thead><tr><th>Name</th><th>Distance</th><th>Status</th><th>Action</th></tr></thead><tbody>';
+            
+            sortedDrivers.forEach(driver => {
+                const statusClass = driver.available ? 'available' : 'unavailable';
+                const statusText = driver.available ? '🟢 Available' : '🔴 On Ride';
+                const buttonClass = driver.available ? 'danger' : 'success';
+                const buttonText = driver.available ? '⏸ Set Busy' : '▶ Set Free';
+                
+                html += `
+                    <tr>
+                        <td><strong>${driver.name}</strong></td>
+                        <td>${driver.distance} km</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>
+                            <button class="${buttonClass}" onclick="toggleDriverStatus(${driver.id})" style="font-size: 12px; padding: 8px 14px; border-radius: 8px;">
+                                ${buttonText}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function updateRidesTable() {
+            const container = document.getElementById('ridesContainer');
+            
+            if (rides.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p style="font-size: 16px; margin-bottom: 8px;">No rides completed yet</p>
+                        <p style="font-size: 13px; color: var(--text-lighter);">Request a ride to see history here</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<table><thead><tr><th>#</th><th>Passenger</th><th>Driver</th><th>Distance</th><th>Time</th></tr></thead><tbody>';
+            
+            [...rides].reverse().forEach((ride, idx) => {
+                const time = new Date(ride.timestamp).toLocaleTimeString();
+                html += `
+                    <tr>
+                        <td><strong>#${rides.length - idx}</strong></td>
+                        <td>${ride.passengerName}</td>
+                        <td><strong style="color: var(--primary);">${ride.driverName}</strong></td>
+                        <td>${ride.distance} km</td>
+                        <td><small>${time}</small></td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function showMessage(text, type = 'info') {
+            const box = document.getElementById('messageBox');
+            box.innerHTML = text;
+            box.className = `message ${type}`;
+            box.style.display = 'flex';
+            setTimeout(() => {
+                box.style.display = 'none';
+            }, 5000);
+        }
+
+        function requestRide(event) {
+            event.preventDefault();
+            const passengerName = document.getElementById('passengerName').value.trim();
+
+            if (!passengerName) {
+                showMessage('Please enter a passenger name', 'error');
+                return;
+            }
+
+            const availableDrivers = drivers.filter(d => d.available);
+            if (availableDrivers.length === 0) {
+                showMessage('No available drivers at the moment', 'error');
+                return;
+            }
+
+            // Assign nearest driver
+            const driver = availableDrivers.sort((a, b) => a.distance - b.distance)[0];
+            driver.available = false;
+
+            const ride = {
+                id: nextRideId++,
+                passengerName,
+                driverName: driver.name,
+                distance: driver.distance,
+                timestamp: new Date()
+            };
+
+            rides.push(ride);
+            document.getElementById('passengerName').value = '';
+            showMessage(`✓ ${driver.name} assigned to ${passengerName}`, 'success');
+            updateUI();
+        }
+
+        function registerDriver(event) {
+            event.preventDefault();
+            const name = document.getElementById('driverName').value.trim();
+            const distance = Number(document.getElementById('driverDistance').value);
+
+            if (!name || distance === '') {
+                showMessage('Please fill all fields', 'error');
+                return;
+            }
+
+            if (distance < 0) {
+                showMessage('Distance cannot be negative', 'error');
+                return;
+            }
+
+            const driver = {
+                id: nextDriverId++,
+                name,
+                distance,
+                available: true
+            };
+
+            drivers.push(driver);
+            document.getElementById('driverName').value = '';
+            document.getElementById('driverDistance').value = '';
+            showMessage(`✓ ${name} registered successfully`, 'success');
+            updateUI();
+        }
+
+        function toggleDriverStatus(driverId) {
+            const driver = drivers.find(d => d.id === driverId);
+            if (driver) {
+                driver.available = !driver.available;
+                showMessage('Driver status updated', 'success');
+                updateUI();
+            }
+        }
+
+        function concurrentTest() {
+            const availableDrivers = drivers.filter(d => d.available);
+            if (availableDrivers.length < 2) {
+                showMessage('Need at least 2 available drivers for concurrent test', 'error');
+                return;
+            }
+
+            // Simulate concurrent requests
+            const drivers1 = availableDrivers.sort((a, b) => a.distance - b.distance);
+            const driver1 = drivers1[0];
+            driver1.available = false;
+
+            const ride1 = {
+                id: nextRideId++,
+                passengerName: 'Concurrent User A',
+                driverName: driver1.name,
+                distance: driver1.distance,
+                timestamp: new Date()
+            };
+            rides.push(ride1);
+
+            const drivers2 = drivers.filter(d => d.available).sort((a, b) => a.distance - b.distance);
+            const driver2 = drivers2[0];
+            driver2.available = false;
+
+            const ride2 = {
+                id: nextRideId++,
+                passengerName: 'Concurrent User B',
+                driverName: driver2.name,
+                distance: driver2.distance,
+                timestamp: new Date()
+            };
+            rides.push(ride2);
+
+            const isSafe = driver1.id !== driver2.id;
+            showMessage(
+                `User A → ${driver1.name} | User B → ${driver2.name} | ${isSafe ? '✓ Concurrency Safe' : '✗ Conflict!'}`,
+                isSafe ? 'success' : 'error'
+            );
+            updateUI();
+        }
+
+        function showInfo(info) {
+            showMessage(`ℹ️ ${info}`, 'info');
+        }
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>

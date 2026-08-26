@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚕 Cab Assignment System - Full Stack</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1e40af;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-light: #64748b;
+        }
+        
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 50%, #f8fafc 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--surface) 0%, #f9fafb 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 28px;
+            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: var(--text-light);
+            margin: 4px 0 0 0;
+            font-size: 13px;
+        }
+        
+        .health-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 12px;
+            animation: pulse 2s infinite;
+        }
+        
+        .health-badge.connected {
+            background: #d1fae5;
+            color: #065f46;
+            animation: none;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        
+        .card.primary-card {
+            border: 2px solid var(--primary);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, var(--surface) 100%);
+        }
+        
+        .card:hover {
+            box-shadow: 0 20px 25px rgba(0,0,0,0.1);
+            transform: translateY(-4px);
+        }
+        
+        h2 {
+            margin: 0 0 20px 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .form-group label {
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        input, select {
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        button {
+            border: 0;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button.primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        button.primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(59, 130, 246, 0.4);
+        }
+        
+        button.primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        button.secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            margin-top: 12px;
+        }
+        
+        button.secondary:hover {
+            background: var(--bg);
+        }
+        
+        button.danger {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 8px 14px;
+            font-size: 12px;
+        }
+        
+        button.success {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 8px 14px;
+            font-size: 12px;
+        }
+        
+        .message {
+            margin-top: 16px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            border-left: 4px solid;
+            animation: slideIn 0.4s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .message.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #065f46;
+            border-left-color: var(--success);
+        }
+        
+        .message.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #7f1d1d;
+            border-left-color: var(--error);
+        }
+        
+        .message.info {
+            background: rgba(59, 130, 246, 0.1);
+            color: #0c4a6e;
+            border-left-color: var(--primary);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid currentColor;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+        
+        thead {
+            background: var(--bg);
+            border-bottom: 2px solid var(--border);
+        }
+        
+        th {
+            text-align: left;
+            padding: 14px 12px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        tbody tr:hover {
+            background: var(--bg);
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .status-badge.available {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-badge.unavailable {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 16px;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div>
+                <h1>🚕 Cab Assignment System</h1>
+                <p class="subtitle">Full Stack with Backend & SQLite Database</p>
+            </div>
+            <div class="health-badge" id="healthBadge">
+                <span class="status-dot"></span>
+                Connecting...
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Statistics -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalDrivers">0</div>
+                <div class="stat-label">Total Drivers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: #10b981;" id="availableDrivers">0</div>
+                <div class="stat-label">Available</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: #ef4444;" id="busyDrivers">0</div>
+                <div class="stat-label">On Ride</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: var(--primary);" id="totalRides">0</div>
+                <div class="stat-label">Total Rides</div>
+            </div>
+        </div>
+
+        <!-- Forms -->
+        <div class="grid">
+            <section class="card primary-card">
+                <h2>📍 Request a Ride</h2>
+                <form onsubmit="requestRide(event)">
+                    <div class="form-group">
+                        <label>Passenger Name</label>
+                        <input type="text" id="passengerName" placeholder="Enter your name" required>
+                    </div>
+                    <button class="primary" type="submit" id="requestBtn">🎯 Request Ride</button>
+                </form>
+                <button class="secondary" onclick="concurrentTest()" id="testBtn">🔄 Test Concurrent</button>
+            </section>
+
+            <section class="card primary-card">
+                <h2>🚗 Register New Driver</h2>
+                <form onsubmit="registerDriver(event)">
+                    <div class="form-group">
+                        <label>Driver Name</label>
+                        <input type="text" id="driverName" placeholder="e.g., John Smith" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Initial Distance (km)</label>
+                        <input type="number" id="driverDistance" placeholder="0" min="0" required>
+                    </div>
+                    <button class="primary" type="submit" id="registerBtn">✅ Register Driver</button>
+                </form>
+            </section>
+        </div>
+
+        <!-- Messages -->
+        <div id="messageBox" style="display: none;"></div>
+
+        <!-- Drivers Table -->
+        <section class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>🚖 Available Drivers</h2>
+                <button class="secondary" onclick="loadData()" style="padding: 8px 12px; font-size: 12px;">🔄 Refresh</button>
+            </div>
+            <div id="driversContainer">
+                <div class="empty-state">Loading drivers...</div>
+            </div>
+        </section>
+
+        <!-- Rides Table -->
+        <section class="card">
+            <h2>🎫 Ride History</h2>
+            <div id="ridesContainer">
+                <div class="empty-state">Loading rides...</div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const API = 'http://localhost:5000/api';
+        let drivers = [];
+        let rides = [];
+
+        async function checkHealth() {
+            try {
+                const response = await fetch(`${API}/health`);
+                const data = await response.json();
+                const badge = document.getElementById('healthBadge');
+                badge.classList.add('connected');
+                badge.innerHTML = '<span class="status-dot"></span>API Connected';
+                return true;
+            } catch {
+                const badge = document.getElementById('healthBadge');
+                badge.classList.remove('connected');
+                badge.innerHTML = '<span class="status-dot"></span>API Disconnected';
+                showMessage('⚠️ Cannot connect to backend API', 'error');
+                return false;
+            }
+        }
+
+        async function loadData() {
+            try {
+                const [driversRes, ridesRes] = await Promise.all([
+                    fetch(`${API}/drivers`),
+                    fetch(`${API}/rides`)
+                ]);
+                
+                drivers = await driversRes.json() || [];
+                rides = await ridesRes.json() || [];
+                
+                updateUI();
+            } catch (err) {
+                showMessage('Error loading data: ' + err.message, 'error');
+            }
+        }
+
+        function updateUI() {
+            updateStats();
+            updateDriversTable();
+            updateRidesTable();
+        }
+
+        function updateStats() {
+            const available = drivers.filter(d => d.available).length;
+            const busy = drivers.length - available;
+
+            document.getElementById('totalDrivers').textContent = drivers.length;
+            document.getElementById('availableDrivers').textContent = available;
+            document.getElementById('busyDrivers').textContent = busy;
+            document.getElementById('totalRides').textContent = rides.length;
+        }
+
+        function updateDriversTable() {
+            const container = document.getElementById('driversContainer');
+            
+            if (drivers.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No drivers registered yet</p></div>';
+                return;
+            }
+
+            const sortedDrivers = [...drivers].sort((a, b) => a.distance - b.distance);
+            let html = '<table><thead><tr><th>Name</th><th>Distance</th><th>Status</th><th>Action</th></tr></thead><tbody>';
+            
+            sortedDrivers.forEach(driver => {
+                const statusClass = driver.available ? 'available' : 'unavailable';
+                const statusText = driver.available ? '🟢 Available' : '🔴 On Ride';
+                const buttonClass = driver.available ? 'danger' : 'success';
+                const buttonText = driver.available ? '⏸ Set Busy' : '▶ Set Free';
+                
+                html += `
+                    <tr>
+                        <td><strong>${driver.name}</strong></td>
+                        <td>${driver.distance} km</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>
+                            <button class="${buttonClass}" onclick="toggleStatus(${driver.id})" style="font-size: 12px; padding: 8px 14px; border-radius: 8px;">
+                                ${buttonText}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function updateRidesTable() {
+            const container = document.getElementById('ridesContainer');
+            
+            if (rides.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No rides completed yet</p></div>';
+                return;
+            }
+
+            let html = '<table><thead><tr><th>#</th><th>Passenger</th><th>Driver</th><th>Distance</th><th>Time</th></tr></thead><tbody>';
+            
+            [...rides].reverse().forEach((ride, idx) => {
+                const time = new Date(ride.assigned_at).toLocaleTimeString();
+                html += `
+                    <tr>
+                        <td><strong>#${rides.length - idx}</strong></td>
+                        <td>${ride.passenger_name}</td>
+                        <td><strong style="color: var(--primary);">${ride.driver_name}</strong></td>
+                        <td>${ride.driver_distance} km</td>
+                        <td><small>${time}</small></td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function showMessage(text, type = 'info') {
+            const box = document.getElementById('messageBox');
+            box.innerHTML = text;
+            box.className = `message ${type}`;
+            box.style.display = 'flex';
+            setTimeout(() => {
+                box.style.display = 'none';
+            }, 5000);
+        }
+
+        async function requestRide(event) {
+            event.preventDefault();
+            const name = document.getElementById('passengerName').value.trim();
+            
+            if (!name) {
+                showMessage('Please enter a passenger name', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('requestBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Assigning...';
+
+            try {
+                const response = await fetch(`${API}/rides`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userName: name })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage(`✓ ${data.driver.name} assigned to ${name}`, 'success');
+                    document.getElementById('passengerName').value = '';
+                    await loadData();
+                } else {
+                    showMessage(data.error || 'Failed to request ride', 'error');
+                }
+            } catch (err) {
+                showMessage('Error: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🎯 Request Ride';
+            }
+        }
+
+        async function registerDriver(event) {
+            event.preventDefault();
+            const name = document.getElementById('driverName').value.trim();
+            const distance = Number(document.getElementById('driverDistance').value);
+
+            if (!name || distance === '') {
+                showMessage('Please fill all fields', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('registerBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Registering...';
+
+            try {
+                const response = await fetch(`${API}/drivers`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, distance })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage(`✓ ${data.name} registered successfully`, 'success');
+                    document.getElementById('driverName').value = '';
+                    document.getElementById('driverDistance').value = '';
+                    await loadData();
+                } else {
+                    showMessage(data.error || 'Failed to register driver', 'error');
+                }
+            } catch (err) {
+                showMessage('Error: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '✅ Register Driver';
+            }
+        }
+
+        async function toggleStatus(driverId) {
+            const driver = drivers.find(d => d.id === driverId);
+            if (!driver) return;
+
+            try {
+                const response = await fetch(`${API}/drivers/${driverId}/available`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ available: !driver.available })
+                });
+
+                if (response.ok) {
+                    showMessage('Driver status updated', 'success');
+                    await loadData();
+                } else {
+                    showMessage('Failed to update status', 'error');
+                }
+            } catch (err) {
+                showMessage('Error: ' + err.message, 'error');
+            }
+        }
+
+        async function concurrentTest() {
+            const available = drivers.filter(d => d.available).length;
+            if (available < 2) {
+                showMessage('Need at least 2 available drivers', 'error');
+                return;
+            }
+
+            try {
+                const [res1, res2] = await Promise.all([
+                    fetch(`${API}/rides`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ userName: 'Concurrent User A' })
+                    }),
+                    fetch(`${API}/rides`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ userName: 'Concurrent User B' })
+                    })
+                ]);
+
+                const data1 = await res1.json();
+                const data2 = await res2.json();
+                const isSafe = data1.driver?.id !== data2.driver?.id;
+
+                showMessage(
+                    `User A → ${data1.driver?.name} | User B → ${data2.driver?.name} | ${isSafe ? '✓ Safe' : '✗ Conflict'}`,
+                    isSafe ? 'success' : 'error'
+                );
+                await loadData();
+            } catch (err) {
+                showMessage('Test error: ' + err.message, 'error');
+            }
+        }
+
+        // Initialize
+        (async () => {
+            await checkHealth();
+            await loadData();
+            setInterval(loadData, 4000);
+        })();
+    </script>
+</body>
+</html>
